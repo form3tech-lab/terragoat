@@ -5,12 +5,20 @@ on:
     - main
     - master
 name: Semgrep
+permissions:
+  contents: read
+
 jobs:
   semgrep:
     name: Scan
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    - uses: returntocorp/semgrep-action@v1
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
+    - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+    - uses: returntocorp/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # v1
       with:
         publishToken: ${{ secrets.SEMGREP_APP_TOKEN }}
